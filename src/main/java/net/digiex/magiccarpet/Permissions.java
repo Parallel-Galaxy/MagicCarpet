@@ -5,8 +5,6 @@ import net.digiex.magiccarpet.plugins.WorldGuard;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.permissions.Permission;
-import org.bukkit.permissions.PermissionDefault;
 
 /*
  * Magic Carpet 2.4 Copyright (C) 2012-2014 Android, Celtic Minstrel, xzKinGzxBuRnzx
@@ -83,6 +81,6 @@ public final class Permissions {
     public static boolean canFlyAt(final Player player, final Integer size) {
         if (size == Config.getCarpSize())
             return true;
-        return hasPermission(player, new Permission(i + size, PermissionDefault.OP).addParent(a, true).toString());
+        return hasPermission(player, i + size);
     }
-}
+}

@@ -10,9 +10,16 @@ Compilation
 
 We use maven to handle our dependencies.
 
-* Install [JDK 6+](http://www.oracle.com/technetwork/java/javase/downloads/index.html)
-* Install [Maven 2](http://maven.apache.org/download.html)
-* Check out this repo and: `mvn clean compile jar:jar`
+* Install [JDK 25](https://adoptium.net/)
+* Install [Maven 3.9+](https://maven.apache.org/download.cgi)
+* Check out this repo and: `mvn clean package`
+* The plugin jar is created at `target/MagicCarpet.jar`
+
+Compatibility
+-------------
+
+Built for Minecraft 26.3 servers (Paper, Spigot or Purpur) running on Java 25.
+Optional integrations: Vault (economy), WorldGuard 7 and NoCheatPlus.
 
 Info
 ----
@@ -78,16 +85,16 @@ If your server allows custom carpets, you can use these custom materials to give
 
 Carpet:
 
-STONE, GRASS, DIRT, COBBLESTONE, WOOD, BEDROCK, GOLD ORE, IRON ORE, COAL ORE, LOG, LEAVES, SPONGE, GLASS, LAPIS ORE, LAPIS BLOCK, SANDSTONE, WOOL, GOLD BLOCK, IRON BLOCK, DOUBLE STEP, BRICK, BOOKSHELF, MOSSY COBBLESTONE, OBSIDIAN, DIAMOND ORE, DIAMOND BLOCK, SNOW BLOCK, CLAY, PUMPKIN, NETHERRACK, MYCEL, NETHER BRICK, ENDER STONE, HUGE MUSHROOM 1, HUGE MUSHROOM 2, MELON BLOCK, COAL BLOCK, EMERALD BLOCK, HARD CLAY, QUARTZ BLOCK, STAINED GLASS, STAINED CLAY
+STONE, GRASS BLOCK, DIRT, COBBLESTONE, BEDROCK, GOLD ORE, IRON ORE, COAL ORE, SPONGE, GLASS, LAPIS ORE, LAPIS BLOCK, SANDSTONE, GOLD BLOCK, IRON BLOCK, SMOOTH STONE, BRICKS, BOOKSHELF, MOSSY COBBLESTONE, OBSIDIAN, DIAMOND ORE, DIAMOND BLOCK, SNOW BLOCK, CLAY, PUMPKIN, NETHERRACK, MYCELIUM, NETHER BRICKS, END STONE, BROWN MUSHROOM BLOCK, RED MUSHROOM BLOCK, MELON, COAL BLOCK, EMERALD BLOCK, TERRACOTTA, QUARTZ BLOCK, every kind of PLANKS, LOG and LEAVES (e.g. OAK PLANKS, SPRUCE LOG), and every color of WOOL, STAINED GLASS, TERRACOTTA and CONCRETE (e.g. RED WOOL, LIME STAINED GLASS)
 
 Light:
 
-GLOWSTONE, JACK O LANTERN
+GLOWSTONE, JACK O LANTERN, SEA LANTERN, SHROOMLIGHT, OCHRE FROGLIGHT, VERDANT FROGLIGHT, PEARLESCENT FROGLIGHT
 
 Colors
-Some materials have support for materialData. This allows the players to change the color of the material. You can do this with...
+Colored materials can be recolored with `/mc <color>`. This works with...
 
-WOOL, STAINED GLASS, STAINED CLAY
+WOOL, STAINED GLASS, TERRACOTTA, CONCRETE
 
 Here is a list of supported colors...
 

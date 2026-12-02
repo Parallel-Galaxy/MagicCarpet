@@ -48,7 +48,6 @@ public class Storage implements Serializable {
         public boolean lightsOn = Config.getGlowing();
         public Material thread = Config.getCarpetMaterial();
         public long time = Config.getChargeTime();
-        public byte data = Config.getCarpetData();
     }
 
     private final HashMap<UUID, CarpetEntry> carpets = new HashMap<UUID, CarpetEntry>();
@@ -141,7 +140,6 @@ public class Storage implements Serializable {
         entry.thread = entry.carpet.getThread();
         entry.light = entry.carpet.getShine();
         entry.tools = entry.carpet.hasTools();
-        entry.data = entry.carpet.getData();
     }
 
     public void checkCarpets() {
@@ -301,19 +299,5 @@ public class Storage implements Serializable {
             carpets.put(player.getUniqueId(), entry);
         }
         entry.oneTimeFee = paid;
-    }
-
-    public byte getData(final Player player) {
-        final CarpetEntry entry = getEntry(player);
-        if (entry == null)
-            return Config.getCarpetData();
-        return entry.data;
-    }
-
-    public void setData(final Player player, final byte data) {
-        final CarpetEntry entry = getEntry(player);
-        if (entry == null)
-            return;
-        entry.data = data;
     }
 }

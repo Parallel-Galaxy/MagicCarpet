@@ -8,6 +8,7 @@ import net.digiex.magiccarpet.MagicCarpet;
 import net.digiex.magiccarpet.Permissions;
 import net.milkbowl.vault.economy.Economy;
 
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /*
@@ -107,19 +108,19 @@ public class Vault {
         }
     }
 
-    public static boolean add(final String player, final double amount) {
+    public static boolean add(final OfflinePlayer player, final double amount) {
         return economy.depositPlayer(player, amount).transactionSuccess();
     }
 
-    public static boolean subtract(final String player, final double amount) {
+    public static boolean subtract(final OfflinePlayer player, final double amount) {
         return economy.withdrawPlayer(player, amount).transactionSuccess();
     }
 
-    public static boolean hasEnough(final String player, final double amount) {
+    public static boolean hasEnough(final OfflinePlayer player, final double amount) {
         return economy.has(player, amount);
     }
 
-    public static double balance(final String player) {
+    public static double balance(final OfflinePlayer player) {
         return economy.getBalance(player);
     }
 
@@ -183,8 +184,8 @@ public class Vault {
 
     public static boolean addTime(final Player player, final Long time, final Double amount) {
         final long rTime = get(player) + time;
-        if (hasEnough(player.getName(), amount)) {
-            subtract(player.getName(), amount);
+        if (hasEnough(player, amount)) {
+            subtract(player, amount);
             MagicCarpet.getCarpets().setTime(player, rTime);
             return true;
         } else

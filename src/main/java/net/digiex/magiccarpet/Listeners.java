@@ -3,6 +3,7 @@ package net.digiex.magiccarpet;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -155,43 +156,26 @@ public class Listeners implements Listener {
         if (!Config.getPhysics())
             switch (block.getType()) {
             case SAND:
-                break;
+            case RED_SAND:
+            case GRAVEL:
             case CACTUS:
-                break;
             case VINE:
-                break;
-            case LEGACY_STATIONARY_WATER:
-                break;
             case WATER:
-                break;
-            case LEGACY_STATIONARY_LAVA:
-                break;
             case LAVA:
-                break;
-            case LEGACY_WATER_LILY:
+            case LILY_PAD:
                 break;
             default:
                 return;
             }
         else
             switch (block.getType()) {
-            case REDSTONE:
-                return;
             case REDSTONE_WIRE:
-                return;
-            case LEGACY_DIODE_BLOCK_ON:
-                return;
-            case LEGACY_REDSTONE_LAMP_ON:
-                return;
+            case REPEATER:
+            case COMPARATOR:
+            case REDSTONE_LAMP:
             case POWERED_RAIL:
-                return;
-            case LEGACY_REDSTONE_TORCH_ON:
-                return;
-            case LEGACY_DIODE_BLOCK_OFF:
-                return;
-            case LEGACY_REDSTONE_LAMP_OFF:
-                return;
-            case LEGACY_REDSTONE_TORCH_OFF:
+            case REDSTONE_TORCH:
+            case REDSTONE_WALL_TORCH:
                 return;
             default:
                 break;
@@ -241,6 +225,12 @@ public class Listeners implements Listener {
                         }
             }
         }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onMagicFireworkDamage(final EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Firework && event.getDamager().hasMetadata(Magic.METADATA))
+            event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

@@ -1,14 +1,15 @@
 package net.digiex.magiccarpet;
 
 import static java.lang.Math.abs;
-import static org.bukkit.Bukkit.createBlockData;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.FireworkEffect.Type;
 import org.bukkit.Location;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
@@ -50,12 +51,6 @@ public class Carpet {
         void set(final Block bl, final Material material) {
             bl.setMetadata("Carpet", new FixedMetadataValue(plugin, who.getUniqueId()));
             bl.setType(material);
-        }
-
-        void set(final Block bl, final Material material, final byte data) {
-            bl.setMetadata("Carpet", new FixedMetadataValue(plugin, who.getUniqueId()));
-            // Depricated Removes - bl.setTypeIdAndData(material.getId(), data, false);
-            bl.setBlockData( Bukkit.getUnsafe().fromLegacy(material, data), false);
         }
 
         boolean shouldGlow() {
@@ -116,7 +111,6 @@ public class Carpet {
     private boolean hidden = true, light, tools, falling, descending;
     private Material thread, shine;
     private final Player who;
-    private byte data;
 
     public Carpet(final Player player) {
         who = player;
@@ -125,7 +119,6 @@ public class Carpet {
         thread = MagicCarpet.getCarpets().getMaterial(player);
         shine = MagicCarpet.getCarpets().getLightMaterial(player);
         tools = MagicCarpet.getCarpets().hasTools(player);
-        data = MagicCarpet.getCarpets().getData(player);
         setSize(MagicCarpet.getCarpets().getLastSize(player));
         MagicCarpet.getCarpets().assign(player, this);
     }
@@ -151,9 +144,7 @@ public class Carpet {
             else if (fibre.shouldEnder())
                 fibre.set(bl, Material.ENDER_CHEST);
             else if (fibre.shouldWork())
-                fibre.set(bl, Material.LEGACY_WORKBENCH);
-            else if (canHaveData(thread))
-                fibre.set(bl, thread, data);
+                fibre.set(bl, Material.CRAFTING_TABLE);
             else
                 fibre.set(bl, thread);
         }
@@ -161,41 +152,20 @@ public class Carpet {
     }
 
     private boolean canReplace(final Material type) {
+        if (type.isAir())
+            return true;
         switch (type) {
-        case AIR:
-            return true;
-        case CAVE_AIR:
-            return true;
-        case VOID_AIR:
-            return true;
         case WATER:
-            return canChangeLiquids("water");
-        case LEGACY_STATIONARY_WATER:
             return canChangeLiquids("water");
         case LAVA:
             return canChangeLiquids("lava");
-        case LEGACY_STATIONARY_LAVA:
-            return canChangeLiquids("lava");
-        case SNOW:
-            return true;
-        case LEGACY_LONG_GRASS:
-            return true;
-        case DEAD_BUSH:
-            return true;
-        case LEGACY_WATER_LILY:
-            return true;
-        case LEGACY_RED_ROSE:
-            return true;
-        case LEGACY_YELLOW_FLOWER:
-            return true;
+        case LILY_PAD:
         case BROWN_MUSHROOM:
-            return true;
         case RED_MUSHROOM:
             return true;
-        case VINE:
-            return true;
         default:
-            return false;
+            // Short/tall grass, ferns, dead bushes, snow layers, vines, etc.
+            return Tag.REPLACEABLE.isTagged(type) || Tag.SMALL_FLOWERS.isTagged(type);
         }
     }
 
@@ -218,7 +188,7 @@ public class Carpet {
     private void makeMagic(final Color color) {
         if (Config.getMagicEffect())
             try {
-                MagicCarpet.getMagic().playFirework(currentCentre.getWorld(), currentCentre.getLocation(), FireworkEffect.builder().with(Type.BALL_LARGE).withColor(color).build());
+                MagicCarpet.getMagic().playFirework(currentCentre.getLocation(), FireworkEffect.builder().with(Type.BALL_LARGE).withColor(color).build());
             } catch (final Exception e) {
             }
     }
@@ -239,7 +209,7 @@ public class Carpet {
             makeMagic(Color.RED);
             MagicCarpet.getCarpets().update(who);
             who.sendMessage(message);
-            if (!Config.getFallDamage() && who.getLocation().getBlock().getRelative(BlockFace.DOWN).getType() == Material.AIR)
+            if (!Config.getFallDamage() && who.getLocation().getBlock().getRelative(BlockFace.DOWN).getType().isAir())
                 falling = true;
             if (Plugins.isNoCheatPlusEnabled())
             	NoCheatPlus.unexempt(who);
@@ -280,15 +250,20 @@ public class Carpet {
         removeCarpet();
         thread = material;
         if (drawCarpet()) {
-            makeMagic(Color.SILVER);
+            makeMagic(Colors.fireworkColor(material));
             who.sendMessage("The carpet reacts to your words and suddenly changes!");
         }
         MagicCarpet.getCarpets().update(who);
     }
 
-    public void changeCarpet(final Material material, final byte data) {
+    public void changeColor(final DyeColor color) {
         if (!Config.getCustomCarpets()) {
             who.sendMessage("The carpet isn't allowed to change material.");
+            return;
+        }
+        final Material material = Colors.recolor(thread, color);
+        if (material == null) {
+            who.sendMessage("The carpet can't change to that color.");
             return;
         }
         if (!MagicCarpet.getAcceptableCarpetMaterial().contains(material)) {
@@ -297,9 +272,8 @@ public class Carpet {
         }
         removeCarpet();
         thread = material;
-        this.data = data;
         if (drawCarpet()) {
-            makeMagic(getMagicColor());
+            makeMagic(color.getFireworkColor());
             who.sendMessage("The carpet reacts to your words and suddenly changes!");
         }
         MagicCarpet.getCarpets().update(who);
@@ -338,7 +312,7 @@ public class Carpet {
             makeMagic(Color.RED);
             MagicCarpet.getCarpets().update(who);
             who.sendMessage("Poof! The magic carpet disappears.");
-            if (!Config.getFallDamage() && who.getLocation().getBlock().getRelative(BlockFace.DOWN).getType() == Material.AIR)
+            if (!Config.getFallDamage() && who.getLocation().getBlock().getRelative(BlockFace.DOWN).getType().isAir())
                 falling = true;
             if (Plugins.isNoCheatPlusEnabled())
             	NoCheatPlus.unexempt(who);
@@ -455,20 +429,6 @@ public class Carpet {
         MagicCarpet.getCarpets().update(who);
     }
 
-    public byte getData() {
-        return data;
-    }
-
-    public void setData(final byte data) {
-        removeCarpet();
-        this.data = data;
-        if (drawCarpet()) {
-            makeMagic(getMagicColor());
-            who.sendMessage("The carpet reacts to your words and suddenly changes!");
-        }
-        MagicCarpet.getCarpets().update(who);
-    }
-
     void removeCarpet() {
         for (final CarpetFibre fibre : fibres) {
             if (fibre.block != null)
@@ -477,54 +437,8 @@ public class Carpet {
         }
     }
 
-    public boolean canHaveData(final Material material) {
-        switch (material) {
-        case LEGACY_WOOL:
-            return true;
-        case LEGACY_STAINED_GLASS:
-            return true;
-        case LEGACY_STAINED_CLAY:
-            return true;
-        default:
-            return false;
-        }
-    }
-
-    private Color getMagicColor() {
-        switch (data) {
-        case 1:
-            return Color.ORANGE;
-        case 2:
-            return Color.fromRGB(255, 0, 255);
-        case 3:
-            return Color.fromRGB(173, 216, 230);
-        case 4:
-            return Color.YELLOW;
-        case 5:
-            return Color.LIME;
-        case 6:
-            return Color.fromRGB(255, 192, 203);
-        case 7:
-            return Color.GRAY;
-        case 8:
-            return Color.fromRGB(211, 211, 211);
-        case 9:
-            return Color.fromRGB(0, 255, 255);
-        case 10:
-            return Color.PURPLE;
-        case 11:
-            return Color.BLUE;
-        case 12:
-            return Color.fromRGB(165, 42, 42);
-        case 13:
-            return Color.GREEN;
-        case 14:
-            return Color.RED;
-        case 15:
-            return Color.BLACK;
-        default:
-            return Color.SILVER;
-        }
+    public boolean canChangeColor() {
+        return Colors.isColorable(thread);
     }
 
     public boolean isFalling() {

@@ -1,50 +1,5 @@
 package net.digiex.magiccarpet;
 
-import static org.bukkit.Material.BEDROCK;
-import static org.bukkit.Material.BOOKSHELF;
-import static org.bukkit.Material.BRICK;
-import static org.bukkit.Material.CLAY;
-import static org.bukkit.Material.COAL_BLOCK;
-import static org.bukkit.Material.COAL_ORE;
-import static org.bukkit.Material.COBBLESTONE;
-import static org.bukkit.Material.DIAMOND_BLOCK;
-import static org.bukkit.Material.DIAMOND_ORE;
-import static org.bukkit.Material.DIRT;
-import static org.bukkit.Material.LEGACY_DOUBLE_STEP;
-import static org.bukkit.Material.EMERALD_BLOCK;
-import static org.bukkit.Material.LEGACY_ENDER_STONE;
-import static org.bukkit.Material.GLASS;
-import static org.bukkit.Material.GLOWSTONE;
-import static org.bukkit.Material.GOLD_BLOCK;
-import static org.bukkit.Material.GOLD_ORE;
-import static org.bukkit.Material.GRASS;
-import static org.bukkit.Material.LEGACY_HARD_CLAY;
-import static org.bukkit.Material.LEGACY_HUGE_MUSHROOM_1;
-import static org.bukkit.Material.LEGACY_HUGE_MUSHROOM_2;
-import static org.bukkit.Material.IRON_BLOCK;
-import static org.bukkit.Material.IRON_ORE;
-import static org.bukkit.Material.JACK_O_LANTERN;
-import static org.bukkit.Material.LAPIS_BLOCK;
-import static org.bukkit.Material.LAPIS_ORE;
-import static org.bukkit.Material.LEGACY_LEAVES;
-import static org.bukkit.Material.LEGACY_LOG;
-import static org.bukkit.Material.LEGACY_MELON_BLOCK;
-import static org.bukkit.Material.MOSSY_COBBLESTONE;
-import static org.bukkit.Material.LEGACY_MYCEL;
-import static org.bukkit.Material.NETHERRACK;
-import static org.bukkit.Material.NETHER_BRICK;
-import static org.bukkit.Material.OBSIDIAN;
-import static org.bukkit.Material.PUMPKIN;
-import static org.bukkit.Material.QUARTZ_BLOCK;
-import static org.bukkit.Material.SANDSTONE;
-import static org.bukkit.Material.SNOW_BLOCK;
-import static org.bukkit.Material.SPONGE;
-import static org.bukkit.Material.LEGACY_STAINED_CLAY;
-import static org.bukkit.Material.LEGACY_STAINED_GLASS;
-import static org.bukkit.Material.STONE;
-import static org.bukkit.Material.LEGACY_WOOD;
-import static org.bukkit.Material.LEGACY_WOOL;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -55,7 +10,9 @@ import java.util.logging.Logger;
 
 import net.digiex.magiccarpet.plugins.Plugins;
 
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -77,12 +34,27 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public class MagicCarpet extends JavaPlugin {
 
-    private static EnumSet<Material> acceptableCarpet = EnumSet.of(STONE, GRASS, DIRT, COBBLESTONE, LEGACY_WOOD, BEDROCK, GOLD_ORE, IRON_ORE, COAL_ORE, LEGACY_LOG, LEGACY_LEAVES, SPONGE, GLASS, LAPIS_ORE, LAPIS_BLOCK, SANDSTONE, LEGACY_WOOL, GOLD_BLOCK, IRON_BLOCK, LEGACY_DOUBLE_STEP, BRICK, BOOKSHELF, MOSSY_COBBLESTONE, OBSIDIAN, DIAMOND_ORE, DIAMOND_BLOCK, SNOW_BLOCK, CLAY, PUMPKIN, NETHERRACK, LEGACY_MYCEL, NETHER_BRICK, LEGACY_ENDER_STONE, LEGACY_HUGE_MUSHROOM_1, LEGACY_HUGE_MUSHROOM_2, LEGACY_MELON_BLOCK, COAL_BLOCK, EMERALD_BLOCK, LEGACY_HARD_CLAY, QUARTZ_BLOCK, LEGACY_STAINED_GLASS, LEGACY_STAINED_CLAY);
-    private static EnumSet<Material> acceptableLight = EnumSet.of(GLOWSTONE, JACK_O_LANTERN);
+    private static final EnumSet<Material> acceptableCarpet = EnumSet.noneOf(Material.class);
+    private static final EnumSet<Material> acceptableLight = EnumSet.of(Material.GLOWSTONE, Material.JACK_O_LANTERN, Material.SEA_LANTERN, Material.SHROOMLIGHT, Material.OCHRE_FROGLIGHT, Material.VERDANT_FROGLIGHT, Material.PEARLESCENT_FROGLIGHT);
 
     private static Logger log;
     private static Storage carpets;
     private static Magic magic = new Magic();
+
+    // Tags are read from the running server, so this is filled in onEnable.
+    private static void loadAcceptableCarpet() {
+        acceptableCarpet.clear();
+        acceptableCarpet.addAll(EnumSet.of(Material.STONE, Material.GRASS_BLOCK, Material.DIRT, Material.COBBLESTONE, Material.BEDROCK, Material.GOLD_ORE, Material.IRON_ORE, Material.COAL_ORE, Material.SPONGE, Material.GLASS, Material.LAPIS_ORE, Material.LAPIS_BLOCK, Material.SANDSTONE, Material.GOLD_BLOCK, Material.IRON_BLOCK, Material.SMOOTH_STONE, Material.BRICKS, Material.BOOKSHELF, Material.MOSSY_COBBLESTONE, Material.OBSIDIAN, Material.DIAMOND_ORE, Material.DIAMOND_BLOCK, Material.SNOW_BLOCK, Material.CLAY, Material.PUMPKIN, Material.NETHERRACK, Material.MYCELIUM, Material.NETHER_BRICKS, Material.END_STONE, Material.BROWN_MUSHROOM_BLOCK, Material.RED_MUSHROOM_BLOCK, Material.MELON, Material.COAL_BLOCK, Material.EMERALD_BLOCK, Material.TERRACOTTA, Material.QUARTZ_BLOCK));
+        acceptableCarpet.addAll(Tag.PLANKS.getValues());
+        acceptableCarpet.addAll(Tag.LOGS.getValues());
+        acceptableCarpet.addAll(Tag.LEAVES.getValues());
+        for (final DyeColor color : DyeColor.values())
+            for (final String family : new String[] { "_WOOL", "_STAINED_GLASS", "_TERRACOTTA", "_CONCRETE" }) {
+                final Material material = Material.getMaterial(color.name() + family);
+                if (material != null)
+                    acceptableCarpet.add(material);
+            }
+    }
 
     private void registerCommands() {
         getCommand("magiccarpet").setExecutor(new net.digiex.magiccarpet.commands.Carpet());
@@ -103,6 +75,8 @@ public class MagicCarpet extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (carpets == null)
+            return;
         if (Config.getSaveCarpets())
             saveCarpets();
         else
@@ -117,6 +91,7 @@ public class MagicCarpet extends JavaPlugin {
     @Override
     public void onEnable() {
         log = getLogger();
+        loadAcceptableCarpet();
         if (!getDataFolder().exists())
             getDataFolder().mkdirs();
         new Config(this);

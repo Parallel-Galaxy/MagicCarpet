@@ -1,11 +1,13 @@
 package net.digiex.magiccarpet.commands;
 
+import net.digiex.magiccarpet.Colors;
 import net.digiex.magiccarpet.Config;
 import net.digiex.magiccarpet.MagicCarpet;
 import net.digiex.magiccarpet.Permissions;
 import net.digiex.magiccarpet.plugins.Plugins;
 
 import org.bukkit.Bukkit;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -179,69 +181,27 @@ public class Carpet implements CommandExecutor {
                             word = a;
                         else
                             word += " " + a;
-                    word = word.toLowerCase();
-                    byte d = carpet.getData();
-                    if (word.contains("white")) {
-                        d = (byte) 0;
-                        word = word.replace("white", "");
-                    } else if (word.contains("orange")) {
-                        d = (byte) 1;
-                        word = word.replace("orange", "");
-                    } else if (word.contains("magenta")) {
-                        d = (byte) 2;
-                        word = word.replace("magenta", "");
-                    } else if (word.contains("light blue")) {
-                        d = (byte) 3;
-                        word = word.replace("light blue", "");
-                    } else if (word.contains("yellow")) {
-                        d = (byte) 4;
-                        word = word.replace("yellow", "");
-                    } else if (word.contains("lime")) {
-                        d = (byte) 5;
-                        word = word.replace("lime", "");
-                    } else if (word.contains("pink")) {
-                        d = (byte) 6;
-                        word = word.replace("pink", "");
-                    } else if (word.contains("gray")) {
-                        d = (byte) 7;
-                        word = word.replace("gray", "");
-                    } else if (word.contains("light gray")) {
-                        d = (byte) 8;
-                        word = word.replace("light gray", "");
-                    } else if (word.contains("cyan")) {
-                        d = (byte) 9;
-                        word = word.replace("cyan", "");
-                    } else if (word.contains("purple")) {
-                        d = (byte) 10;
-                        word = word.replace("purple", "");
-                    } else if (word.contains("blue")) {
-                        d = (byte) 11;
-                        word = word.replace("blue", "");
-                    } else if (word.contains("brown")) {
-                        d = (byte) 12;
-                        word = word.replace("brown", "");
-                    } else if (word.contains("green")) {
-                        d = (byte) 13;
-                        word = word.replace("green", "");
-                    } else if (word.contains("red")) {
-                        d = (byte) 14;
-                        word = word.replace("red", "");
-                    } else if (word.contains("black")) {
-                        d = (byte) 15;
-                        word = word.replace("black", "");
-                    }
-                    word = word.trim();
+                    word = word.toLowerCase().trim();
+                    // Full material names, e.g. "green stained glass" or "oak planks"
                     final Material m = Material.matchMaterial(word);
                     if (m != null) {
-                        carpet.changeCarpet(m, d);
-                        return true;
-                    } else if (carpet.getData() != d && carpet.canHaveData(carpet.getThread())) {
-                        carpet.setData(d);
-                        return true;
-                    } else {
-                        player.sendMessage("Material error; Usage example: /mc green stained glass");
+                        carpet.changeCarpet(m);
                         return true;
                     }
+                    // Old name: "red stained clay" is now "red terracotta"
+                    final Material legacy = Material.matchMaterial(word.replace("stained clay", "terracotta"));
+                    if (legacy != null) {
+                        carpet.changeCarpet(legacy);
+                        return true;
+                    }
+                    // A colour alone ("red") recolours the current carpet
+                    final DyeColor color = Colors.prefix(word);
+                    if (color != null && Colors.strip(word, color).isEmpty() && carpet.canChangeColor()) {
+                        carpet.changeColor(color);
+                        return true;
+                    }
+                    player.sendMessage("Material error; Usage example: /mc green stained glass");
+                    return true;
                 }
                 carpet.changeCarpet(c);
                 return true;

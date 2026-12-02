@@ -9,9 +9,11 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.logging.Logger;
 
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -97,7 +99,6 @@ public final class Config {
     private static boolean pvp = false;
     private static boolean physics = false;
     private static boolean pvpHide = true;
-    private static Byte carpetData = 0;
     private static boolean fall = false;
     private static boolean drowning = false;
 
@@ -109,41 +110,29 @@ public final class Config {
         return s.toUpperCase().replace(" ", "_");
     }
 
-    private static Byte getColor(final String data) {
-        if (data.equals("white"))
-            return (byte) 0;
-        else if (data.equals("orange"))
-            return (byte) 1;
-        else if (data.equals("magenta"))
-            return (byte) 2;
-        else if (data.equals("light blue"))
-            return (byte) 3;
-        else if (data.equals("yellow"))
-            return (byte) 4;
-        else if (data.equals("lime"))
-            return (byte) 5;
-        else if (data.equals("pink"))
-            return (byte) 6;
-        else if (data.equals("gray"))
-            return (byte) 7;
-        else if (data.equals("light gray"))
-            return (byte) 8;
-        else if (data.equals("cyan"))
-            return (byte) 9;
-        else if (data.equals("purple"))
-            return (byte) 10;
-        else if (data.equals("blue"))
-            return (byte) 11;
-        else if (data.equals("brown"))
-            return (byte) 12;
-        else if (data.equals("green"))
-            return (byte) 13;
-        else if (data.equals("red"))
-            return (byte) 14;
-        else if (data.equals("black"))
-            return (byte) 15;
-        else
-            return (byte) 0;
+    // Pre-1.13 material names that may still be in old config.yml files.
+    private static final Map<String, String> LEGACY_NAMES = Map.ofEntries(
+            Map.entry("GRASS", "GRASS_BLOCK"), Map.entry("WOOD", "OAK_PLANKS"), Map.entry("LOG", "OAK_LOG"),
+            Map.entry("LEAVES", "OAK_LEAVES"), Map.entry("DOUBLE_STEP", "SMOOTH_STONE"), Map.entry("BRICK", "BRICKS"),
+            Map.entry("MYCEL", "MYCELIUM"), Map.entry("NETHER_BRICK", "NETHER_BRICKS"), Map.entry("ENDER_STONE", "END_STONE"),
+            Map.entry("HUGE_MUSHROOM_1", "BROWN_MUSHROOM_BLOCK"), Map.entry("HUGE_MUSHROOM_2", "RED_MUSHROOM_BLOCK"),
+            Map.entry("MELON_BLOCK", "MELON"), Map.entry("HARD_CLAY", "TERRACOTTA"));
+    // Pre-1.13 coloured materials: the colour came from "carpet-color".
+    private static final Map<String, String> LEGACY_COLORED = Map.of(
+            "WOOL", "_WOOL", "STAINED_GLASS", "_STAINED_GLASS", "STAINED_CLAY", "_TERRACOTTA");
+
+    private static Material parseMaterial(final String name, final String colorName) {
+        if (name == null)
+            return null;
+        final String key = loadString(name.trim());
+        if (LEGACY_COLORED.containsKey(key)) {
+            final DyeColor color = colorName == null ? null : Colors.prefix(colorName);
+            return Material.getMaterial((color == null ? DyeColor.WHITE : color).name() + LEGACY_COLORED.get(key));
+        }
+        if (LEGACY_NAMES.containsKey(key))
+            return Material.getMaterial(LEGACY_NAMES.get(key));
+        final Material material = Material.getMaterial(key);
+        return material != null ? material : Material.matchMaterial(name);
     }
 
     public static Material getCarpetMaterial() {
@@ -314,14 +303,6 @@ public final class Config {
         Config.pvpHide = pvpHide;
     }
 
-    public static Byte getCarpetData() {
-        return carpetData;
-    }
-
-    public static void setCarpetData(final byte carpetData) {
-        Config.carpetData = carpetData;
-    }
-    
     public static boolean getFallDamage() {
         return fall;
     }
@@ -331,7 +312,7 @@ public final class Config {
     }
     
     public static boolean getDrowning() {
-        return fall;
+        return drowning;
     }
 
     public static void setDrowning(final boolean drowning) {
@@ -365,18 +346,13 @@ public final class Config {
         crouchDef = config.getBoolean("crouch-descent", true);
         glowCenter = config.getBoolean("center-light", false);
         carpSize = config.getInt("default-size", 5);
-        carpMaterial = Material.getMaterial(loadString(config.getString("carpet-material", GLASS.name())));
-        if (carpMaterial == null)
-            carpMaterial = Material.matchMaterial(config.getString("carpet-material", GLASS.name()));
-        if (!MagicCarpet.getAcceptableCarpetMaterial().contains(carpMaterial)) {
+        carpMaterial = parseMaterial(config.getString("carpet-material", GLASS.name()), config.getString("carpet-color", "white"));
+        if (carpMaterial == null || !MagicCarpet.getAcceptableCarpetMaterial().contains(carpMaterial)) {
             carpMaterial = GLASS;
             log.warning("Config error; Invaild carpet material.");
         }
-        carpetData = getColor(config.getString("carpet-color", carpetData.toString()));
-        lightMaterial = Material.getMaterial(loadString(config.getString("light-material", GLOWSTONE.name())));
-        if (lightMaterial == null)
-            lightMaterial = Material.matchMaterial(config.getString("light-material", GLOWSTONE.name()));
-        if (!MagicCarpet.getAcceptableLightMaterial().contains(lightMaterial)) {
+        lightMaterial = parseMaterial(config.getString("light-material", GLOWSTONE.name()), null);
+        if (lightMaterial == null || !MagicCarpet.getAcceptableLightMaterial().contains(lightMaterial)) {
             lightMaterial = GLOWSTONE;
             log.warning("Config error; Invalid light material.");
         }

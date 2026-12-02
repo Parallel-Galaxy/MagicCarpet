@@ -2,17 +2,14 @@ package net.digiex.magiccarpet.plugins;
 
 import java.util.Set;
 
-import com.sk89q.worldedit.math.BlockVector3;
-import com.sk89q.worldedit.world.World;
-import com.sk89q.worldguard.LocalPlayer;
-import com.sk89q.worldguard.protection.flags.Flags;
-import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import org.bukkit.Location;
-
-import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
-import com.sk89q.worldguard.protection.ApplicableRegionSet;
-import com.sk89q.worldguard.protection.managers.RegionManager;
 import org.bukkit.entity.Player;
+
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldguard.LocalPlayer;
+import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
+import com.sk89q.worldguard.protection.flags.Flags;
+import com.sk89q.worldguard.protection.regions.RegionQuery;
 
 /*
  * Magic Carpet 2.4 Copyright (C) 2012-2014 Android, Celtic Minstrel, xzKinGzxBuRnzx
@@ -32,21 +29,15 @@ import org.bukkit.entity.Player;
  */
 public class WorldGuard {
 
-    private static WorldGuardPlugin worldGuard;
-
-    public WorldGuard(final WorldGuardPlugin w) {
-        worldGuard = w;
-    }
-
-    public static boolean canFlyHere(Player player, final Location location) {
+    public static boolean canFlyHere(final Player player, final Location location) {
         try {
-            final RegionManager regionManager = com.sk89q.worldguard.WorldGuard.getInstance().getPlatform().getRegionContainer().get((World) location.getWorld());
-            final ApplicableRegionSet set = regionManager.getApplicableRegions(BlockVector3.at(location.getX(), location.getY(), location.getZ()));
-
-            LocalPlayer localPlayer = WorldGuardPlugin.inst().wrapPlayer(player);
-
-            final Set<String> flag = set.queryValue(localPlayer, Flags.BLOCKED_CMDS);
-            for (final String blocked : flag) {
+            final RegionQuery query = com.sk89q.worldguard.WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+            // Querying as the player lets region members/owners and bypass permissions apply.
+            final LocalPlayer localPlayer = player == null ? null : WorldGuardPlugin.inst().wrapPlayer(player);
+            final Set<String> blockedCommands = query.queryValue(BukkitAdapter.adapt(location), localPlayer, Flags.BLOCKED_CMDS);
+            if (blockedCommands == null)
+                return true;
+            for (final String blocked : blockedCommands) {
                 if (blocked == null)
                     continue;
                 if (blocked.contains("/mc") || blocked.contains("/magiccarpet"))

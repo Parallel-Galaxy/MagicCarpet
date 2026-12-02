@@ -47,6 +47,10 @@ public class Buy implements CommandExecutor {
                         who = p;
                         break;
                     }
+                if (who == null) {
+                    MagicCarpet.log().info("Can't find player " + args[0]);
+                    return true;
+                }
                 try {
                     final long time = Long.valueOf(args[1]);
                     Vault.addTime(who, time);
@@ -117,8 +121,8 @@ public class Buy implements CommandExecutor {
                     player.sendMessage("You've already paid the fee, use /mc!");
                     return true;
                 }
-                if (Vault.hasEnough(player.getName(), Config.getChargeAmount())) {
-                    Vault.subtract(player.getName(), Config.getChargeAmount());
+                if (Vault.hasEnough(player, Config.getChargeAmount())) {
+                    Vault.subtract(player, Config.getChargeAmount());
                     MagicCarpet.getCarpets().setPaidFee(player, true);
                     player.sendMessage("You have successfully paid the one time fee. Use /mc!");
                     return true;
@@ -132,7 +136,7 @@ public class Buy implements CommandExecutor {
                         player.sendMessage("That plan doesn't exist");
                         return true;
                     }
-                    if (MagicCarpet.getCarpets().canAutoRenew(player) && MagicCarpet.getCarpets().getAutoPackage(player) == args[0]) {
+                    if (MagicCarpet.getCarpets().canAutoRenew(player) && args[0].equals(MagicCarpet.getCarpets().getAutoPackage(player))) {
                         player.sendMessage("You've already activated auto-renew for the " + args[0] + " plan.");
                         return true;
                     }
